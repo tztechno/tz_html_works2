@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Stopwatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: precise, tactile sports instrument
+IDEA: a classic LCD sports stopwatch, scaled up to fill the screen
+PICTURE: hand-drawn seven-segment digits with ghost segments on a reflective LCD glass
+COLOUR and TYPE: charcoal housing, olive LCD glass, dark segments, signal orange start key; Chakra Petch
+LAYOUT: one huge display on top, three keys under it, lap log below
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#e8e5de,#121412);
+  --ink:light-dark(#1b1d1f,#e6e8e2);
+  --muted:light-dark(#6b6e68,#9a9e96);
+  --body:#25282c;--body2:#17191c;
+  --lcd:#b8c4a2;--lcd2:#9fae88;--seg:#141c14;
+  --acc:#ff5a1f;--line:light-dark(#d2cec4,#2a2d29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,12px) 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(24px,3.2vw,36px);line-height:1.05;margin:0;font-weight:700}
+.keys-hint{color:var(--muted);font-size:14px}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:light-dark(#fff,#1d201c)}
+
+/* Instrument housing */
+.watch{background:linear-gradient(180deg,#30343a,var(--body) 40%,var(--body2));border-radius:clamp(20px,3vw,40px);
+  padding:clamp(14px,2.4vw,32px);box-shadow:0 30px 60px -30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4)}
+.brand{display:flex;justify-content:space-between;color:#a9adb3;font-size:13px;padding:0 6px 10px}
+.brand b{color:var(--acc);font-weight:700}
+.lcd{position:relative;border-radius:clamp(10px,1.4vw,18px);padding:clamp(14px,3vw,40px) clamp(10px,2.5vw,36px);
+  background:linear-gradient(170deg,var(--lcd) 0%,#c6d1b0 45%,var(--lcd2) 100%);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.3);overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28) 0 18%,transparent 34%);pointer-events:none}
+.status{display:flex;gap:18px;font-size:clamp(11px,1.3vw,15px);color:var(--seg);font-weight:700;margin-bottom:clamp(4px,1vw,12px)}
+.status span{opacity:.12;transition:opacity .15s}.status span.on{opacity:.9}
+.digits{display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,.6vw,8px)}
+.d{height:clamp(70px,17vw,230px);width:auto;transform:skewX(-6deg);flex:none}
+.d.sm{height:clamp(44px,10.5vw,140px)}
+.d polygon{fill:var(--seg);opacity:0}
+.d polygon.on{opacity:.92}
+.colon{height:clamp(70px,17vw,230px);width:auto;flex:none}
+.colon circle{fill:var(--seg);opacity:.9}
+.dot{height:clamp(44px,10.5vw,140px)}
+.hrs{display:none;align-items:flex-end;gap:inherit}.hrs.show{display:flex}
+.sub{display:flex;justify-content:space-between;margin-top:clamp(6px,1.2vw,14px);color:var(--seg);font-size:clamp(12px,1.5vw,17px);font-weight:700;opacity:.8}
+.sub .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Keys */
+.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,2.4vw,28px)}
+button{font:700 clamp(16px,2vw,22px)/1 "Chakra Petch",sans-serif;min-height:clamp(56px,7vw,84px);border:0;border-radius:16px;cursor:pointer;
+  color:#e9ebee;background:linear-gradient(180deg,#43484f,#32363c);box-shadow:0 5px 0 #121417,inset 0 1px 0 rgba(255,255,255,.15);transition:transform .06s,box-shadow .06s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #121417}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+#go{background:linear-gradient(180deg,#ff7a45,var(--acc));color:#1b0d05;box-shadow:0 5px 0 #a8350c,inset 0 1px 0 rgba(255,255,255,.35)}
+#go:active{box-shadow:0 1px 0 #a8350c}
+#go.stop{background:linear-gradient(180deg,#f2f3f0,#cfd2cc);color:#1b1d1f;box-shadow:0 5px 0 #7d817a,inset 0 1px 0 #fff}
+.tools{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.tools button{min-height:44px;font-size:15px;padding:0 16px;border-radius:12px}
+
+/* Lap log */
+.laps{margin-top:32px}
+.laps h2{font-size:20px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.laps h2 small{font-size:14px;color:var(--muted);font-weight:500}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:right;font-size:13px;color:var(--muted);font-weight:500;padding:6px 10px;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:17px;white-space:nowrap}
+tr.best td:nth-child(2){color:#1f8a4c}tr.worst td:nth-child(2){color:#d23a1a}
+.tag{font-size:12px;margin-left:8px;padding:1px 7px;border-radius:99px;border:1px solid currentColor}
+.empty{color:var(--muted);padding:18px 0;border-bottom:1px solid var(--line)}
+:fullscreen .wrap{max-width:none}
+@media(max-width:600px){.keys-hint{display:none}.brand span:last-child{display:none}td{font-size:15px;padding:9px 6px}th{padding:6px}}
+@media(prefers-reduced-motion:reduce){button,.status span{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <h1>Stopwatch</h1>
+    <div class="keys-hint"><kbd>Space</kbd> スタート/ストップ　<kbd>L</kbd> ラップ　<kbd>R</kbd> リセット　<kbd>F</kbd> 全画面</div>
+  </header>
+
+  <section class="watch" aria-label="ストップウォッチ">
+    <div class="brand"><span><b>●</b> CHRONO</span><span>LAP MEMORY 99</span></div>
+    <div class="lcd">
+      <div class="status"><span id="sRun">RUN</span><span id="sPause">PAUSE</span><span id="sLap">LAP</span></div>
+      <div class="digits" id="digits" role="timer" aria-live="off"></div>
+      <div class="sub"><span>LAP <span class="v" id="lapNo">01</span></span><span>LAP TIME <span class="v" id="lapNow">00:00</span></span></div>
+    </div>
+    <div class="keys">
+      <button id="lap" disabled>ラップ</button>
+      <button id="go">スタート</button>
+      <button id="reset" disabled>リセット</button>
+    </div>
+  </section>
+
+  <div class="tools"><button id="fs">全画面表示</button><button id="copy">ラップをコピー</button></div>
+
+  <section class="laps">
+    <h2>ラップ記録 <small id="lapCount"></small></h2>
+    <table>
+      <thead><tr><th>ラップ</th><th>ラップタイム</th><th>経過時間</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+{
+  // Seven-segment geometry (viewBox 0 0 64 112)
+  const H = yc => `12,${yc} 18,${yc-6} 46,${yc-6} 52,${yc} 46,${yc+6} 18,${yc+6}`;
+  const V = (xc, y1, y2) => `${xc},${y1} ${xc+6},${y1+6} ${xc+6},${y2-6} ${xc},${y2} ${xc-6},${y2-6} ${xc-6},${y1+6}`;
+  const SEG = {a:H(8), b:V(54,10,54), c:V(54,58,102), d:H(104), e:V(10,58,102), f:V(10,10,54), g:H(56)};
+  const MAP = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+
+  const digitSvg = sm => `<svg class="d${sm?' sm':''}" viewBox="0 0 64 112" aria-hidden="true">${
+    Object.entries(SEG).map(([k,p]) => `<polygon data-s="${k}" points="${p}"/>`).join('')}</svg>`;
+  const colon = `<svg class="colon" viewBox="0 0 20 112" aria-hidden="true"><circle cx="10" cy="36" r="6"/><circle cx="10" cy="78" r="6"/></svg>`;
+  const dot = `<svg class="colon dot" viewBox="0 0 20 112" aria-hidden="true"><circle cx="10" cy="102" r="7"/></svg>`;
+
+  // Layout: [H H :] M M : S S . c c
+  const box = document.getElementById('digits');
+  box.innerHTML = `<div class="hrs" id="hrs">${digitSvg()}${digitSvg()}${colon}</div>${digitSvg()}${digitSvg()}${colon}${digitSvg()}${digitSvg()}`;
+  const slots = [...box.querySelectorAll('svg.d')].map(s => [...s.querySelectorAll('polygon')]);
+  const hrsEl = document.getElementById('hrs');
+
+  const setDigit = (i, n) => {
+    const on = MAP[n];
+    for (const p of slots[i]) p.classList.toggle('on', on.includes(p.dataset.s));
+  };
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = ms => {
+    const cs = Math.floor(ms / 10), h = Math.floor(cs / 360000), m = Math.floor(cs / 6000) % 60,
+          s = Math.floor(cs / 100) % 60, c = cs % 100;
+    return (h ? h + ':' : '') + pad(m) + ':' + pad(s);
+  };
+
+  // State: accumulated time + start timestamp (Date.now for persistence across reloads)
+  let acc = 0, startAt = null, laps = [], lastCs = -1;
+  const KEY = 'stopwatch-state-v1';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({acc, startAt, laps})); } catch (e) {} };
+  try {
+    const st = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (st) { acc = st.acc || 0; startAt = st.startAt || null; laps = st.laps || []; }
+  } catch (e) {}
+
+  const elapsed = () => acc + (startAt ? Date.now() - startAt : 0);
+  const lapStart = () => laps.length ? laps[laps.length - 1].total : 0;
+
+  const render = force => {
+    const t = elapsed(), cs = Math.floor(t / 10);
+    if (cs === lastCs && !force) return;
+    lastCs = cs;
+    const h = Math.floor(cs / 360000) % 100, m = Math.floor(cs / 6000) % 60, s = Math.floor(cs / 100) % 60, c = cs % 100;
+    hrsEl.classList.toggle('show', h > 0);
+    [Math.floor(h/10), h%10, Math.floor(m/10), m%10, Math.floor(s/10), s%10].forEach((n, i) => setDigit(i, n));
+    $('lapNow').textContent = fmt(t - lapStart());
+  };
+
+  const renderUI = () => {
+    const running = !!startAt, has = elapsed() > 0;
+    const go = $('go');
+    go.textContent = running ? 'ストップ' : (has ? '再開' : 'スタート');
+    go.classList.toggle('stop', running);
+    $('lap').disabled = !running;
+    $('reset').disabled = running || !has;
+    $('sRun').classList.toggle('on', running);
+    $('sPause').classList.toggle('on', !running && has);
+    $('lapNo').textContent = pad(laps.length + 1);
+    $('lapCount').textContent = laps.length ? laps.length + ' 件' : '';
+
+    // Lap table: newest first, mark best / worst when 2+ laps
+    const tb = $('tb');
+    if (!laps.length) { tb.innerHTML = `<tr><td colspan="3" class="empty">ラップボタンを押すとここに記録されます</td></tr>`; return; }
+    const ts = laps.map(l => l.lap), min = Math.min(...ts), max = Math.max(...ts), multi = laps.length > 1;
+    tb.innerHTML = laps.map((l, i) => {
+      const cls = multi && l.lap === min ? 'best' : multi && l.lap === max ? 'worst' : '';
+      const tag = cls === 'best' ? '<span class="tag">最速</span>' : cls === 'worst' ? '<span class="tag">最遅</span>' : '';
+      return `<tr class="${cls}"><td>${pad(i + 1)}</td><td>${fmt(l.lap)}${tag}</td><td>${fmt(l.total)}</td></tr>`;
+    }).reverse().join('');
+  };
+
+  const toggle = () => {
+    if (startAt) { acc += Date.now() - startAt; startAt = null; }
+    else startAt = Date.now();
+    save(); renderUI(); render(true);
+  };
+  const lap = () => {
+    if (!startAt || laps.length >= 99) return;
+    const total = elapsed();
+    laps.push({lap: total - lapStart(), total});
+    const s = $('sLap'); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 600);
+    save(); renderUI(); render(true);
+  };
+  const reset = () => {
+    if (startAt) return;
+    acc = 0; laps = []; save(); renderUI(); render(true);
+  };
+  const fullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await $('app').requestFullscreen();
+    } catch (e) {}
+  };
+
+  $('go').addEventListener('click', toggle);
+  $('lap').addEventListener('click', lap);
+  $('reset').addEventListener('click', reset);
+  $('fs').addEventListener('click', fullscreen);
+  $('copy').addEventListener('click', async () => {
+    const txt = laps.map((l, i) => `${pad(i + 1)}\t${fmt(l.lap)}\t${fmt(l.total)}`).join('\n') || fmt(elapsed());
+    try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'コピーしました'; }
+    catch (e) { $('copy').textContent = 'コピー不可'; }
+    setTimeout(() => $('copy').textContent = 'ラップをコピー', 1500);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); toggle(); }
+    else if (k === 'l') lap();
+    else if (k === 'r') reset();
+    else if (k === 'f') fullscreen();
+  });
+
+  const loop = () => { render(false); requestAnimationFrame(loop); };
+  renderUI(); render(true); loop();
+}
+</script>
+</body>
+</html>
