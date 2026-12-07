@@ -1,0 +1,9 @@
+﻿# Fault model: 南海トラフ全域連動 (M9.1)
+# Mw (rigidity 40 GPa) = 8.94, faults = 4
+# lon/lat = center of the surface projection of each fault plane; top_depth_km = depth of the upper edge
+# hypocenter_lon=135.9, hypocenter_lat=33.2
+name,lon,lat,top_depth_km,length_km,width_km,strike_deg,dip_deg,rake_deg,slip_m
+東海セグメント,137.8,34.2,12,140,70,235,15,90,14
+東南海セグメント,136.2,33.4,10,160,85,245,12,95,18
+南海セグメント,134.5,32.8,8,200,90,250,12,100,20
+日向灘セグメント,132.5,31.8,15,120,65,220,18,90,10
