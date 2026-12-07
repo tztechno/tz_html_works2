@@ -1,0 +1,9 @@
+﻿# Fault model: 2011年 東北地方太平洋沖地震 (M9.0)
+# Mw (rigidity 40 GPa) = 9.02, faults = 4
+# lon/lat = center of the surface projection of each fault plane; top_depth_km = depth of the upper edge
+# hypocenter_lon=142.86, hypocenter_lat=38.1, hypocenter_depth_km=24
+name,lon,lat,top_depth_km,length_km,width_km,strike_deg,dip_deg,rake_deg,slip_m
+宮城沖海溝寄り,143.25,38.15,1,180,70,195,12,90,24
+宮城沖深部,142.5,38.3,15,200,80,195,15,90,22
+岩手沖,143.25,39.35,3,150,80,190,12,90,23
+福島・茨城沖,141.95,36.85,5,180,80,205,14,90,10

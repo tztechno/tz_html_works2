@@ -1,0 +1,6 @@
+﻿# Fault model: 南海地震単独 (M8.4)
+# Mw (rigidity 40 GPa) = 8.56, faults = 1
+# lon/lat = center of the surface projection of each fault plane; top_depth_km = depth of the upper edge
+# hypocenter_lon=135.85, hypocenter_lat=32.94, hypocenter_depth_km=24
+name,lon,lat,top_depth_km,length_km,width_km,strike_deg,dip_deg,rake_deg,slip_m
+南海断層,134.5,32.75,10,270,90,250,12,105,9

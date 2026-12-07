@@ -1,0 +1,6 @@
+﻿# Fault model: 東海地震単独 (M8.0)
+# Mw (rigidity 40 GPa) = 8.18, faults = 1
+# lon/lat = center of the surface projection of each fault plane; top_depth_km = depth of the upper edge
+# hypocenter_lon=137.8, hypocenter_lat=34
+name,lon,lat,top_depth_km,length_km,width_km,strike_deg,dip_deg,rake_deg,slip_m
+東海断層,138,34.3,14,130,65,230,18,90,7
