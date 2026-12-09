@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelForge — 画像エディタ</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="menubar">
+    <div class="brand">Pixel<b>Forge</b></div>
+    <nav id="menus"></nav>
+  </header>
+
+  <div id="optionsbar"></div>
+
+  <main id="main">
+    <aside id="toolbar">
+      <div id="tools"></div>
+      <div class="colors">
+        <label class="swatch" id="bgSwatch" title="背景色"><input type="color" id="bgInput" value="#ffffff"></label>
+        <label class="swatch" id="fgSwatch" title="描画色"><input type="color" id="fgInput" value="#000000"></label>
+      </div>
+      <div class="mini-btns">
+        <button class="mini" id="swapColors" title="描画色と背景色を入れ替え (X)">⇄</button>
+        <button class="mini" id="resetColors" title="初期設定の色 (D)">◩</button>
+      </div>
+    </aside>
+
+    <section id="workspace">
+      <canvas id="view"></canvas>
+      <textarea id="textInput" spellcheck="false" hidden></textarea>
+      <div id="dropHint">画像をドロップして開く / 配置</div>
+    </section>
+
+    <aside id="panels">
+      <div class="panel" id="navPanel">
+        <div class="panel-title">ナビゲーター</div>
+        <canvas id="navCanvas"></canvas>
+      </div>
+      <div class="panel" id="layersPanel">
+        <div class="panel-title">レイヤー</div>
+        <div class="layer-props">
+          <select id="blendSelect" title="描画モード"></select>
+          <label class="opacity-ctl" title="不透明度">
+            <input type="range" id="opacityRange" min="0" max="100" value="100">
+            <span id="opacityVal">100%</span>
+          </label>
+        </div>
+        <ul id="layerList"></ul>
+        <div class="panel-actions">
+          <button class="icon-btn" id="btnLayerUp" title="レイヤーを上へ">▲</button>
+          <button class="icon-btn" id="btnLayerDown" title="レイヤーを下へ">▼</button>
+          <button class="icon-btn" id="btnMergeDown" title="下のレイヤーと結合 (Ctrl+E)">⤓</button>
+          <button class="icon-btn" id="btnDupLayer" title="レイヤーを複製 (Ctrl+J)">⧉</button>
+          <button class="icon-btn" id="btnNewLayer" title="新規レイヤー (Ctrl+Shift+N)">＋</button>
+          <button class="icon-btn" id="btnDelLayer" title="レイヤーを削除">🗑</button>
+        </div>
+      </div>
+      <div class="panel" id="historyPanel">
+        <div class="panel-title">ヒストリー</div>
+        <ul id="historyList"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="statusbar">
+    <span id="stZoom"></span>
+    <span id="stSize"></span>
+    <span id="stPos"></span>
+    <span id="stName"></span>
+    <span id="stMsg"></span>
+  </footer>
+
+  <div id="modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h3 id="dlgTitle"></h3>
+      <div id="dlgBody"></div>
+      <div class="dlg-actions">
+        <button class="btn" id="dlgCancel">キャンセル</button>
+        <button class="btn primary" id="dlgOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <script src="app.js"></script>
+</body>
+</html>
